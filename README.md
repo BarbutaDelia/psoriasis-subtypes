@@ -5,7 +5,10 @@ using a transfer-learning model based on **InceptionV3**.
 
 The pipeline loads image data from disk, trains a classifier in two phases (frozen
 backbone head, then partial fine-tuning), evaluates on a held-out test set, and
-writes models, metrics, predictions, and figures to `results/`.
+writes models, metrics, predictions, and figures under `paths.results_dir` in
+`config.yaml`. Use a **new** `results_dir` per experiment so prior runs are not
+overwritten (scripts refuse to clobber existing outputs unless you pass `--force`).
+Frozen experiments live under `archives/`.
 
 **Classes:** erythrodermic, guttate, inverse, nail, plaque, pustular.
 
@@ -34,7 +37,7 @@ Psoriasis/
 ## Setup
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -44,34 +47,36 @@ Edit `config.yaml` to set `paths.dataset_dir` to your dataset root (default:
 
 ## Run
 
-From the project root:
+From the project root (set a unique `paths.results_dir` in `config.yaml` first):
 
 ```bash
 # Train (two-phase: frozen head, then partial fine-tune)
-python -m scripts.run_train --config config.yaml
+python3 -m scripts.run_train --config config.yaml
 
 # Evaluate on test set and save figures + predictions
-python -m scripts.run_visualize --config config.yaml
+python3 -m scripts.run_visualize --config config.yaml
 ```
 
-Add `--show` to `run_visualize` to display figures interactively in addition to
-saving them.
+Add `--show` to `run_visualize` to display figures interactively.  
+Add `--force` only if you intentionally want to overwrite an existing `results_dir`.
 
 ## Results
 
-Artifacts are written under `results/`:
+Artifacts are written under whatever you set as `paths.results_dir` (example layout):
 
 | Path | Description |
 |------|-------------|
-| `results/models/inceptionv3_best.keras` | Best checkpoint |
-| `results/models/inceptionv3_classes.json` | Class order used during training |
-| `results/metrics/training_history.json` | Per-epoch history (both phases) |
-| `results/metrics/classification_report.txt` | Classification report |
-| `results/metrics/metrics.json` | Accuracy, macro precision/recall/F1 |
-| `results/metrics/confusion_matrix.csv` | Raw confusion matrix counts |
-| `results/predictions/test_predictions.csv` | Per-image predictions |
-| `results/figures/confusion_matrix.png` | Confusion matrix + metrics table |
-| `results/figures/samples_<class>.png` | Sample test images per predicted class |
+| `<results_dir>/models/inceptionv3_best.keras` | Best checkpoint |
+| `<results_dir>/models/inceptionv3_classes.json` | Class order used during training |
+| `<results_dir>/metrics/training_history.json` | Per-epoch history (both phases) |
+| `<results_dir>/metrics/classification_report.txt` | Classification report |
+| `<results_dir>/metrics/metrics.json` | Accuracy, macro precision/recall/F1 |
+| `<results_dir>/metrics/confusion_matrix.csv` | Raw confusion matrix counts |
+| `<results_dir>/predictions/test_predictions.csv` | Per-image predictions |
+| `<results_dir>/figures/confusion_matrix.png` | Confusion matrix + metrics table |
+| `<results_dir>/figures/samples_<class>.png` | Sample test images per predicted class |
+
+See `archives/` for frozen past experiments (e.g. original vs doctor test2).
 
 ## Hardware and reproducibility
 

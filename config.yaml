@@ -1,9 +1,16 @@
+# Next experiments should use a NEW results_dir so prior runs are not overwritten.
+# Frozen domain-shift experiment:
+#   archives/exp01_centralized_inceptionv3_original_train_vs_doctor_test2/EXPERIMENT.md
+#
+# Training into ./results will now refuse unless you pass --force
+# (that folder already holds the original centralized run).
+
 paths:
   dataset_dir: "./Psoriasis"
   train_dir: "${dataset_dir}/train"
   val_dir: "${dataset_dir}/val"
   test_dir: "${dataset_dir}/test"
-  results_dir: "./results"
+  results_dir: "./results_next_experiment"
 
 training:
   seed: 42

@@ -29,6 +29,7 @@ ENV/
 
 # Jupyter
 .ipynb_checkpoints/
+*.ipynb
 
 # IDE / editors
 .idea/
@@ -42,29 +43,62 @@ ENV/
 .AppleDouble
 .LSOverride
 
-# Training / evaluation outputs (generated at runtime)
+# Live experiment outputs (use a new results_dir / runs/ per experiment)
 results/
+results_*/
+runs/
+outputs/
 
-# Local dataset (edit config.yaml to point at your copy)
+# Archived experiment bulky artifacts (keep EXPERIMENT.md + configs in git)
+archives/**/*.keras
+archives/**/models/
+archives/**/metrics/
+archives/**/predictions/
+archives/**/figures/
+
+# Model weight files anywhere
+*.keras
+*.h5
+*.hdf5
+*.pb
+*.onnx
+saved_model/
+
+# Local datasets (keep out of git)
 Psoriasis/
+Psoriasis*/
+data/
 
-# TensorFlow / Keras downloaded weights cache
+# TensorFlow / Keras caches
 .keras/
 checkpoints/
 
-# Matplotlib / font cache
+# Matplotlib / font / tool caches
 .matplotlib/
 mplconfig/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+.tox/
+.nox/
+.cache/
 
 # Logs and temp files
 *.log
 *.tmp
-.cache/
 
-# Environment secrets
+# Environment secrets / local overrides
 .env
+.env.*
+!.env.example
+config.local.yaml
+*.local.yaml
 
-
-#notebooks
-*.ipynb
-
+# Personal / office notes
+*.docx
+*.doc
+*.pptx
+*.xlsx

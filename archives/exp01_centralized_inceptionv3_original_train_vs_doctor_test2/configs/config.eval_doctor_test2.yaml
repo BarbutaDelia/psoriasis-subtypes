@@ -1,0 +1,22 @@
+# Exp 01 — external evaluation on doctor set (test2), same checkpoint.
+# Model must already exist under results_dir/models/ (copied from training).
+# Dataset test split: Psoriasis/test2
+# Live results_dir: ./results_centralized_eval_doctor
+# Archived as: 02_same_model_eval_on_doctor_test2/
+
+paths:
+  dataset_dir: "./Psoriasis"
+  train_dir: "${dataset_dir}/train"
+  val_dir: "${dataset_dir}/val"
+  test_dir: "${dataset_dir}/test2"
+  results_dir: "./results_centralized_eval_doctor"
+
+training:
+  seed: 42
+  batch: 32
+  img_size: 299
+  head_epochs: 25
+  finetune_epochs: 10
+  head_lr: 0.001
+  finetune_lr: 0.0001
+  finetune_freeze_fraction: 0.8
