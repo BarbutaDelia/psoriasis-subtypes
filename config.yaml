@@ -6,11 +6,11 @@
 # (that folder already holds the original centralized run).
 
 paths:
-  dataset_dir: "./Psoriasis"
+  dataset_dir: "./Psoriasis_unified"
   train_dir: "${dataset_dir}/train"
   val_dir: "${dataset_dir}/val"
   test_dir: "${dataset_dir}/test"
-  results_dir: "./results_next_experiment"
+  results_dir: "./runs/exp02_unified_centralized"
 
 training:
   seed: 42

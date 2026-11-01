@@ -1,18 +1,5 @@
 """Build Psoriasis_unified by keeping the paper splits and adding test2.
 
-Strategy
---------
-1. Copy original ``train/``, ``val/``, and ``test/`` unchanged into the destination.
-2. Split only the doctor set (``test2/``) with the **same proportions** as the
-   original train/val/test sizes (stratified by class, fixed seed).
-3. Copy those ``test2`` images into the matching destination splits.
-
-Original paper images never move between splits. Only ``test2`` is distributed.
-
-The manifest CSV lists every image in the unified tree: where it came from and
-which split it landed in. That makes the merge auditable and easy to re-check
-on another machine (without guessing from folder counts alone).
-
 Example
 -------
 ::
