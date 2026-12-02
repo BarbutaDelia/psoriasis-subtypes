@@ -104,3 +104,8 @@ should be close across runs, not identical.
     ├── run_train.py
     └── run_visualize.py
 ```
+
+
+TODO: there is data leakage when the split was done, due to the fact that there were images from the same patient. This should be addressed later!!
+
+Also there are 6 images that are included in 2 folders (IMG_1003 is both guttate and plaque)

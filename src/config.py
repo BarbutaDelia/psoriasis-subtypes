@@ -19,10 +19,13 @@ class PathsConfig:
     val_dir: Path
     test_dir: Path
     results_dir: Path
+    # Optional: read the model from another run (e.g. evaluating a trained model on
+    # an external test set without copying it). Defaults to <results_dir>/models.
+    model_dir: Path | None = None
 
     @property
     def models_dir(self) -> Path:
-        return self.results_dir / "models"
+        return self.model_dir if self.model_dir is not None else self.results_dir / "models"
 
     @property
     def metrics_dir(self) -> Path:
@@ -111,6 +114,7 @@ def load_config(config_path: str | Path) -> AppConfig:
         val_dir=Path(paths_raw["val_dir"]),
         test_dir=Path(paths_raw["test_dir"]),
         results_dir=Path(paths_raw["results_dir"]),
+        model_dir=Path(paths_raw["model_dir"]) if "model_dir" in paths_raw else None,
     )
 
     for name, path in [

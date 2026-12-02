@@ -102,3 +102,4 @@ config.local.yaml
 *.doc
 *.pptx
 *.xlsx
+auxiliary_docs
