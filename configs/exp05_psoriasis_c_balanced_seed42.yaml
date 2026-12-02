@@ -1,0 +1,19 @@
+# Exp 05: as exp04 (seed 42), but the training split is balanced by oversampling with augmentation.
+# Paths are relative to this file.
+paths:
+  dataset_dir: "../Psoriasis-C"
+  train_dir: "${dataset_dir}/train"
+  val_dir: "${dataset_dir}/val"
+  test_dir: "${dataset_dir}/test"
+  results_dir: "../runs/exp05_psoriasis_c_balanced_seed42"
+
+training:
+  seed: 42
+  batch: 32
+  img_size: 299
+  head_epochs: 25
+  finetune_epochs: 10
+  head_lr: 0.001
+  finetune_lr: 0.0001
+  finetune_freeze_fraction: 0.8
+  balance_classes: true

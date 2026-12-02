@@ -8,7 +8,7 @@ import pandas as pd
 from tensorflow import keras
 
 from src.config import AppConfig
-from src.data import make_df, make_generators
+from src.data import balance_by_oversampling, make_df, make_generators
 from src.evaluate import evaluate_on_test, save_evaluation_artifacts
 from src.io_utils import ensure_results_dirs, save_classes, save_json, set_seed
 from src.model import build_model, compile_model, freeze_base_for_finetune
@@ -56,6 +56,11 @@ def train_model(config: AppConfig) -> keras.Model:
     test_df = make_df(config.paths.test_dir)
 
     classes = sorted(train_df["label"].unique())
+    if config.training.balance_classes:
+        before = train_df["label"].value_counts().sort_index().to_dict()
+        train_df = balance_by_oversampling(train_df, seed=config.training.seed)
+        print(f"Balanced training split by oversampling: {before} -> "
+              f"{train_df['label'].value_counts().sort_index().to_dict()}")
     assert len(classes) == 6, f"Expected 6 classes, got {len(classes)}: {classes}"
 
     train_gen, val_gen, test_gen = make_generators(

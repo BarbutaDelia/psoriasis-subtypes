@@ -26,6 +26,20 @@ def make_df(split_dir: str | os.PathLike) -> pd.DataFrame:
     return pd.DataFrame({"filepath": paths, "label": labels})
 
 
+def balance_by_oversampling(df: pd.DataFrame, seed: int) -> pd.DataFrame:
+    """Repeat rows of smaller classes (sampled with replacement) up to the largest class.
+
+    Only for the training split: with random augmentation applied each time an image
+    is loaded, the repeated images are not identical copies.
+    """
+    target = int(df["label"].value_counts().max())
+    parts = []
+    for i, (_, g) in enumerate(df.groupby("label", sort=True)):
+        extra = g.sample(n=target - len(g), replace=True, random_state=seed + i) if len(g) < target else g.iloc[:0]
+        parts.append(pd.concat([g, extra]))
+    return pd.concat(parts).sample(frac=1, random_state=seed).reset_index(drop=True)
+
+
 def make_generators(
     train_df: pd.DataFrame,
     val_df: pd.DataFrame,

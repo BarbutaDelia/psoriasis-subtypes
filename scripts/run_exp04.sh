@@ -28,8 +28,11 @@ for seed in 42 43 44; do
     if [ ! -d "${run}/figures" ] || [ -z "$(ls -A "${run}/figures" 2>/dev/null)" ]; then
       python -m scripts.run_visualize --config "$cfg" --force
     fi
-    # Doctor set, written to its own folder.
-    if [ -f "${run}_doctor/metrics/metrics.json" ]; then
+    # Doctor set, written to its own folder. Skipped where the doctor photos are not
+    # present (e.g. a shared server); run it later on the machine that has them.
+    if [ ! -d "Psoriasis/test2" ]; then
+      echo "Psoriasis/test2 not found, skipping the doctor evaluation for seed ${seed}."
+    elif [ -f "${run}_doctor/metrics/metrics.json" ]; then
       echo "Doctor evaluation for seed ${seed} already done, skipping."
     else
       python -m scripts.run_visualize --config "$doc"

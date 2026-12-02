@@ -1,0 +1,19 @@
+# Exp 04: evaluate the seed-42 Psoriasis-C model on the doctor set downscaled to the
+# training resolution (720 px long side, JPEG q85; scripts/make_doctor_downscaled.py).
+paths:
+  dataset_dir: "../Psoriasis-C"
+  train_dir: "${dataset_dir}/train"
+  val_dir: "${dataset_dir}/val"
+  test_dir: "../Psoriasis-doctor-downscaled/test2"
+  model_dir: "../runs/exp04_psoriasis_c_seed42/models"
+  results_dir: "../runs/exp04_psoriasis_c_seed42_doctor_downscaled"
+
+training:
+  seed: 42
+  batch: 32
+  img_size: 299
+  head_epochs: 25
+  finetune_epochs: 10
+  head_lr: 0.001
+  finetune_lr: 0.0001
+  finetune_freeze_fraction: 0.8

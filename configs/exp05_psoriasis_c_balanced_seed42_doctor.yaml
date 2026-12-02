@@ -1,0 +1,19 @@
+# Exp 05: evaluate the balanced seed-42 model on the doctor set.
+# Reads the model from the training run (model_dir), writes results to a separate folder.
+paths:
+  dataset_dir: "../Psoriasis-C"
+  train_dir: "${dataset_dir}/train"
+  val_dir: "${dataset_dir}/val"
+  test_dir: "../Psoriasis/test2"
+  model_dir: "../runs/exp05_psoriasis_c_balanced_seed42/models"
+  results_dir: "../runs/exp05_psoriasis_c_balanced_seed42_doctor"
+
+training:
+  seed: 42
+  batch: 32
+  img_size: 299
+  head_epochs: 25
+  finetune_epochs: 10
+  head_lr: 0.001
+  finetune_lr: 0.0001
+  finetune_freeze_fraction: 0.8

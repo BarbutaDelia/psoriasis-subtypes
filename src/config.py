@@ -58,6 +58,9 @@ class TrainingConfig:
     head_lr: float
     finetune_lr: float
     finetune_freeze_fraction: float
+    # Oversample the training split so every class has as many images as the largest
+    # one; the random augmentation makes the repeats differ. Off by default.
+    balance_classes: bool = False
 
 
 @dataclass(frozen=True)
@@ -134,6 +137,7 @@ def load_config(config_path: str | Path) -> AppConfig:
         head_lr=float(training_raw["head_lr"]),
         finetune_lr=float(training_raw["finetune_lr"]),
         finetune_freeze_fraction=float(training_raw["finetune_freeze_fraction"]),
+        balance_classes=bool(training_raw.get("balance_classes", False)),
     )
 
     return AppConfig(paths=paths, training=training)
