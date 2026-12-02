@@ -5,21 +5,36 @@
 # Run from the project root, with the Python environment already active:
 #     bash scripts/run_exp04.sh
 #
-# Each step refuses to overwrite an existing run (no --force is passed), so a finished
-# seed is never overwritten. Logs go to runs/logs/.
+# Safe to rerun: a seed whose model already exists is not retrained, and a finished
+# doctor evaluation is not repeated. Logs go to runs/logs/.
 set -euo pipefail
 
 mkdir -p runs/logs
 for seed in 42 43 44; do
   cfg="configs/exp04_psoriasis_c_seed${seed}.yaml"
   doc="configs/exp04_psoriasis_c_seed${seed}_doctor.yaml"
+  run="runs/exp04_psoriasis_c_seed${seed}"
   log="runs/logs/exp04_seed${seed}.log"
   echo "=== seed ${seed} (log: ${log})"
   {
-    python -m scripts.run_train --config "$cfg"
-    python -m scripts.run_visualize --config "$cfg"
-    python -m scripts.run_visualize --config "$doc"
-  } 2>&1 | tee "$log"
+    if [ -f "${run}/models/inceptionv3_best.keras" ]; then
+      echo "Model for seed ${seed} already trained, skipping training."
+    else
+      # Training also evaluates on the Psoriasis-C test split and saves the metrics.
+      python -m scripts.run_train --config "$cfg"
+    fi
+    # Figures for the Psoriasis-C test split. --force only rewrites the metrics that
+    # training just saved for this same model.
+    if [ ! -d "${run}/figures" ] || [ -z "$(ls -A "${run}/figures" 2>/dev/null)" ]; then
+      python -m scripts.run_visualize --config "$cfg" --force
+    fi
+    # Doctor set, written to its own folder.
+    if [ -f "${run}_doctor/metrics/metrics.json" ]; then
+      echo "Doctor evaluation for seed ${seed} already done, skipping."
+    else
+      python -m scripts.run_visualize --config "$doc"
+    fi
+  } 2>&1 | tee -a "$log"
 done
 echo "Done. Metrics are in runs/exp04_psoriasis_c_seed*/metrics/metrics.json (Psoriasis-C test)"
 echo "and runs/exp04_psoriasis_c_seed*_doctor/metrics/metrics.json (doctor set)."

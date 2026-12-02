@@ -103,3 +103,6 @@ config.local.yaml
 *.pptx
 *.xlsx
 auxiliary_docs
+
+# Claude Code settings (local to this machine)
+.claude/
