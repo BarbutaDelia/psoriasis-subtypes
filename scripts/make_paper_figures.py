@@ -78,10 +78,11 @@ def fig_leak_example(files, items, pairs):
     rest = rest.sort_values(["_ident", "_split", "path"])
     n = 1 + len(rest)
     fig, axes = plt.subplots(1, n, figsize=(1.15 * n, 1.45))
-    _show(axes[0], Image.open(test_row["path"]).convert("RGB"), "TEST", color="#b30000")
+    _show(axes[0], Image.open(test_row["path"]).convert("RGB"),
+          f"TEST\n{Path(test_row['path']).name}", color="#b30000")
     for ax, (_, r) in zip(axes[1:], rest.iterrows()):
-        kind = "identical file" if r["md5"] == test_row["md5"] else "transformed"
-        _show(ax, Image.open(r["path"]).convert("RGB"), f"{r['split']}\n{kind}")
+        split = r["split"] if r["md5"] == test_row["md5"] else f"{r['split']}, transformed"
+        _show(ax, Image.open(r["path"]).convert("RGB"), f"{split}\n{Path(r['path']).name}")
     fig.tight_layout(pad=0.2)
     fig.savefig(OUT / "leak_example.pdf", bbox_inches="tight")
     plt.close(fig)
@@ -97,7 +98,7 @@ def fig_label_conflict(files, items, pairs):
     picks = df.groupby("label").head(1)
     fig, axes = plt.subplots(1, len(picks), figsize=(1.6 * len(picks), 1.7))
     for ax, (_, r) in zip(axes, picks.iterrows()):
-        _show(ax, Image.open(r["path"]).convert("RGB"), f"{r['split']} / {r['label']}")
+        _show(ax, Image.open(r["path"]).convert("RGB"), f"{r['split']} / {r['label']}\n{Path(r['path']).name}")
     fig.tight_layout(pad=0.2)
     fig.savefig(OUT / "label_conflict.pdf", bbox_inches="tight")
     plt.close(fig)
@@ -192,6 +193,43 @@ def fig_logo_match(items, cal):
     return {"a": a_path, "b": b_path, "inliers": n_inl}
 
 
+def fig_gradcam(run="runs/exp05_psoriasis_c_balanced_seed42"):
+    """Grad-CAM examples of the exp05 model, chosen by fixed rules from the run_gradcam outputs.
+
+    Row 1: the first four plaque photos predicted as nail (doctor set).
+    Row 2: the two misclassified inverse photos with the least heat in the central half
+    (doctor set), and the first two correct predictions on the Psoriasis-C test split.
+    """
+    from tensorflow import keras
+    from scripts.run_gradcam import gradcam, last_conv_layer, load_input, upsample
+    from src.io_utils import load_classes
+
+    run = Path(run)
+    model = keras.models.load_model(str(run / "models" / "inceptionv3_best.keras"))
+    classes = load_classes(run / "models" / "inceptionv3_classes.json")
+    size = int(model.input_shape[1])
+    grad_model = keras.Model(model.inputs, [model.get_layer(last_conv_layer(model)).output, model.output])
+    doc = Path(str(run) + "_doctor") / "gradcam"
+    nail = pd.read_csv(doc / "errors_true-plaque_pred-nail_n12_target-pred" / "gradcam.csv").head(4)
+    inv = pd.read_csv(doc / "errors_true-inverse_n12_target-pred" / "gradcam.csv").nsmallest(2, "center_share")
+    test = pd.read_csv(run / "gradcam" / "random_n4_target-pred" / "gradcam.csv")
+    test = test[test["true"] == test["pred"]].head(2)
+    rows = [("Clinical set", r) for r in nail.itertuples()] + [("Clinical set", r) for r in inv.itertuples()] \
+        + [("Psoriasis-C test", r) for r in test.itertuples()]
+    fig, axes = plt.subplots(2, 4, figsize=(8.0, 4.9))
+    for ax, (src, r) in zip(axes.ravel(), rows):
+        x = load_input(r.filepath, size)
+        cam = upsample(gradcam(grad_model, x, classes.index(r.pred)), size)
+        ax.imshow(x)
+        ax.imshow(cam, cmap="jet", alpha=0.45, vmin=0, vmax=1)
+        ax.set_title(f"{src}\ntrue: {r.true}\npredicted: {r.pred}", fontsize=7)
+        ax.axis("off")
+    fig.tight_layout(pad=0.3, h_pad=1.0)
+    fig.savefig(OUT / "gradcam_examples.pdf", bbox_inches="tight")
+    plt.close(fig)
+    return [r.filepath.split("/")[-1] for _, r in rows]
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     files = pd.read_csv(WORK / "files.csv")
@@ -211,4 +249,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--only-gradcam" in sys.argv:
+        OUT.mkdir(parents=True, exist_ok=True)
+        print(fig_gradcam())
+    else:
+        main()
