@@ -163,10 +163,12 @@ def run_visualization(
     classes: list[str],
     figures_dir: Path,
     show: bool = False,
+    backbone: str = "inceptionv3",
 ) -> None:
     plot_confusion_matrix_figure(
         results,
         classes,
+        backbone=backbone,
         save_path=figures_dir / "confusion_matrix.png",
         show=show,
     )

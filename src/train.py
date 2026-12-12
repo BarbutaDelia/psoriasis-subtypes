@@ -1,4 +1,4 @@
-"""Two-phase InceptionV3 training and artifact persistence."""
+"""Two-phase transfer-learning training (backbone from the config) and artifact persistence."""
 
 from __future__ import annotations
 
@@ -73,7 +73,12 @@ def train_model(config: AppConfig) -> keras.Model:
         seed=config.training.seed,
     )
 
-    model, base = build_model(config.training.img_size, num_classes=len(classes))
+    print(f"Backbone: {config.training.backbone} | input size: {config.training.img_size}")
+    model, base = build_model(
+        config.training.img_size,
+        num_classes=len(classes),
+        backbone=config.training.backbone,
+    )
     model_path = str(config.paths.model_path)
     callbacks = _make_callbacks(model_path)
 

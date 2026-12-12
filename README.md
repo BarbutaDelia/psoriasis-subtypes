@@ -60,14 +60,36 @@ python3 -m scripts.run_visualize --config config.yaml
 Add `--show` to `run_visualize` to display figures interactively.  
 Add `--force` only if you intentionally want to overwrite an existing `results_dir`.
 
+### Backbone
+
+`training.backbone` in the config selects the pretrained network: `inceptionv3`
+(default, used when the key is missing), `resnet50` or `inceptionresnetv2`. The heads
+follow Lakshmi et al. (Sci Rep 16:7007, 2026). Set `training.img_size` to match
+(299 for InceptionV3, 224 for the other two). Model files are named after the backbone,
+e.g. `<results_dir>/models/resnet50_best.keras`.
+
+### Exp 06: three architectures, with and without leakage
+
+Configs in `configs/exp06/`, one per backbone × dataset × seed
+(`<backbone>_<dataset>_seed<s>.yaml`, dataset `released` or `psoriasis_c`, seeds 42–44).
+Each run writes to its own folder `runs/exp06/<backbone>_<dataset>_seed<s>/`.
+
+```bash
+python -m scripts.make_exp06_configs        # (re)create the 18 configs, refuses to change existing ones
+bash scripts/run_exp06.sh                   # train + evaluate everything, skips finished runs
+BACKBONES="resnet50" SEEDS="42" bash scripts/run_exp06.sh   # a subset
+DRY_RUN=1 bash scripts/run_exp06.sh         # list what is trained and what is left
+python -m scripts.summarize_exp06           # runs/exp06/summary.csv (mean ± sd over seeds)
+```
+
 ## Results
 
 Artifacts are written under whatever you set as `paths.results_dir` (example layout):
 
 | Path | Description |
 |------|-------------|
-| `<results_dir>/models/inceptionv3_best.keras` | Best checkpoint |
-| `<results_dir>/models/inceptionv3_classes.json` | Class order used during training |
+| `<results_dir>/models/<backbone>_best.keras` | Best checkpoint |
+| `<results_dir>/models/<backbone>_classes.json` | Class order used during training |
 | `<results_dir>/metrics/training_history.json` | Per-epoch history (both phases) |
 | `<results_dir>/metrics/classification_report.txt` | Classification report |
 | `<results_dir>/metrics/metrics.json` | Accuracy, macro precision/recall/F1 |
@@ -95,7 +117,7 @@ should be close across runs, not identical.
 │   ├── classes.py      # class list, label mapping, display names
 │   ├── config.py       # load config.yaml
 │   ├── data.py         # dataframe + generators
-│   ├── model.py        # InceptionV3 build/compile
+│   ├── model.py        # backbones (InceptionV3, ResNet50, InceptionResNetV2) build/compile
 │   ├── train.py        # two-phase training
 │   ├── evaluate.py     # metrics + predictions
 │   ├── visualize.py    # figures

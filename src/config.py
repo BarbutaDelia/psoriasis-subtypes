@@ -11,6 +11,11 @@ import yaml
 
 _VAR_PATTERN = re.compile(r"\$\{([^}]+)\}")
 
+# Backbones supported by src.model.build_model (kept here so configs are validated
+# without importing TensorFlow).
+BACKBONES = ("inceptionv3", "resnet50", "inceptionresnetv2")
+DEFAULT_BACKBONE = "inceptionv3"
+
 
 @dataclass(frozen=True)
 class PathsConfig:
@@ -22,6 +27,9 @@ class PathsConfig:
     # Optional: read the model from another run (e.g. evaluating a trained model on
     # an external test set without copying it). Defaults to <results_dir>/models.
     model_dir: Path | None = None
+    # Backbone name, used in the model file names (<backbone>_best.keras). Filled from
+    # training.backbone by load_config.
+    backbone: str = DEFAULT_BACKBONE
 
     @property
     def models_dir(self) -> Path:
@@ -41,11 +49,11 @@ class PathsConfig:
 
     @property
     def model_path(self) -> Path:
-        return self.models_dir / "inceptionv3_best.keras"
+        return self.models_dir / f"{self.backbone}_best.keras"
 
     @property
     def classes_path(self) -> Path:
-        return self.models_dir / "inceptionv3_classes.json"
+        return self.models_dir / f"{self.backbone}_classes.json"
 
 
 @dataclass(frozen=True)
@@ -61,6 +69,8 @@ class TrainingConfig:
     # Oversample the training split so every class has as many images as the largest
     # one; the random augmentation makes the repeats differ. Off by default.
     balance_classes: bool = False
+    # Pretrained backbone (see BACKBONES). Configs without this key use InceptionV3.
+    backbone: str = DEFAULT_BACKBONE
 
 
 @dataclass(frozen=True)
@@ -111,6 +121,10 @@ def load_config(config_path: str | Path) -> AppConfig:
     paths_raw = _resolve_dict(raw["paths"], base_dir)
     training_raw = raw["training"]
 
+    backbone = str(training_raw.get("backbone", DEFAULT_BACKBONE)).lower()
+    if backbone not in BACKBONES:
+        raise ValueError(f"Unknown training.backbone {backbone!r}. Expected one of {BACKBONES}.")
+
     paths = PathsConfig(
         dataset_dir=Path(paths_raw["dataset_dir"]),
         train_dir=Path(paths_raw["train_dir"]),
@@ -118,6 +132,7 @@ def load_config(config_path: str | Path) -> AppConfig:
         test_dir=Path(paths_raw["test_dir"]),
         results_dir=Path(paths_raw["results_dir"]),
         model_dir=Path(paths_raw["model_dir"]) if "model_dir" in paths_raw else None,
+        backbone=backbone,
     )
 
     for name, path in [
@@ -138,6 +153,7 @@ def load_config(config_path: str | Path) -> AppConfig:
         finetune_lr=float(training_raw["finetune_lr"]),
         finetune_freeze_fraction=float(training_raw["finetune_freeze_fraction"]),
         balance_classes=bool(training_raw.get("balance_classes", False)),
+        backbone=backbone,
     )
 
     return AppConfig(paths=paths, training=training)

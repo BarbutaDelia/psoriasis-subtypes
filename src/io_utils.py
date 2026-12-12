@@ -47,7 +47,7 @@ def assert_results_dir_writable(
 
     if mode == "train":
         candidates = (
-            resolved / "models" / "inceptionv3_best.keras",
+            *sorted((resolved / "models").glob("*_best.keras")),
             resolved / "metrics" / "metrics.json",
             resolved / "metrics" / "training_history.json",
             resolved / "predictions" / "test_predictions.csv",

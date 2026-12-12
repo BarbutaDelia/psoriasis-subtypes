@@ -24,7 +24,7 @@ from src.visualize import run_visualization
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Evaluate InceptionV3 model and generate figures"
+        description="Evaluate a trained model and generate figures"
     )
     parser.add_argument(
         "--config",
@@ -77,7 +77,10 @@ def main() -> None:
 
     results = evaluate_on_test(model, test_gen, test_df, classes)
     save_evaluation_artifacts(results, config.paths, classes)
-    run_visualization(results, classes, config.paths.figures_dir, show=args.show)
+    run_visualization(
+        results, classes, config.paths.figures_dir, show=args.show,
+        backbone=config.training.backbone,
+    )
 
     print(f"Figures saved to {config.paths.figures_dir}")
     print(f"Predictions saved to {config.paths.predictions_dir / 'test_predictions.csv'}")

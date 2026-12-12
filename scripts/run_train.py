@@ -15,7 +15,7 @@ from src.train import train_model
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train InceptionV3 psoriasis classifier")
+    parser = argparse.ArgumentParser(description="Train a psoriasis subtype classifier (backbone set in the config)")
     parser.add_argument(
         "--config",
         default="config.yaml",
